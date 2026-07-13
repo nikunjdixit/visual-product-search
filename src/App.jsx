@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import Header from './components/Header.jsx'
-import UploadPanel from './components/UploadPanel.jsx'
+import SearchBar from './components/SearchBar.jsx'
 import ResultsPanel from './components/ResultsPanel.jsx'
 import { searchByImage, searchByImageUrl } from './api/searchApi.js'
 
 export default function App() {
   // imageSource shape: { type: 'file', file, previewUrl } | { type: 'url', url, previewUrl } | null
   const [imageSource, setImageSource] = useState(null)
-  const [topK, setTopK] = useState(5)
+  const [topK] = useState(5)
   const [results, setResults] = useState(null) // null = no search yet
   const [searching, setSearching] = useState(false)
   const [error, setError] = useState('')
@@ -62,18 +62,16 @@ export default function App() {
   return (
     <>
       <Header />
-      <div className="main-grid">
-        <UploadPanel
-          imageSource={imageSource}
-          onFileSelected={handleFileSelected}
-          onUrlSelected={handleUrlSelected}
-          onError={setError}
-          topK={topK}
-          onTopKChange={setTopK}
-          onSearch={handleSearch}
-          onReset={handleReset}
-          searching={searching}
-        />
+      <SearchBar
+        imageSource={imageSource}
+        onFileSelected={handleFileSelected}
+        onUrlSelected={handleUrlSelected}
+        onReset={handleReset}
+        onSearch={handleSearch}
+        onError={setError}
+        searching={searching}
+      />
+      <div className="results-wrap">
         <ResultsPanel
           results={results}
           searching={searching}

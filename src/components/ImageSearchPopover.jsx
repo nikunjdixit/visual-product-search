@@ -3,17 +3,7 @@ import ImageUrlBar from './ImageUrlBar.jsx'
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
 
-export default function UploadPanel({
-  imageSource,
-  onFileSelected,
-  onUrlSelected,
-  onError,
-  topK,
-  onTopKChange,
-  onSearch,
-  onReset,
-  searching,
-}) {
+export default function ImageSearchPopover({ onFileSelected, onUrlSelected, onError, onClose }) {
   const fileInputRef = useRef(null)
   const [isDragOver, setIsDragOver] = useState(false)
 
@@ -31,6 +21,7 @@ export default function UploadPanel({
     }
 
     onFileSelected(file)
+    onClose()
   }
 
   function handleInputChange(e) {
@@ -46,18 +37,12 @@ export default function UploadPanel({
   function handleUrlSubmitted(url) {
     onError('')
     onUrlSelected(url)
+    onClose()
   }
-
-  function handleReset() {
-    if (fileInputRef.current) fileInputRef.current.value = ''
-    onReset()
-  }
-
-  const hasImage = imageSource !== null
 
   return (
-    <div className="panel">
-      <div className="panel-title">Upload Query Image</div>
+    <div className="image-popover">
+      <div className="image-popover-title">Search by image</div>
 
       <ImageUrlBar onUrlSubmitted={handleUrlSubmitted} />
 
@@ -84,35 +69,6 @@ export default function UploadPanel({
         <div className="upload-text">Drop image here or click to browse</div>
         <div className="upload-hint">JPG, PNG · Max 5 MB</div>
       </label>
-
-      {hasImage && (
-        <div className="preview">
-          <img src={imageSource.previewUrl} alt="Preview" />
-          <div className="preview-name">
-            {imageSource.type === 'file' ? imageSource.file.name : imageSource.url}
-          </div>
-        </div>
-      )}
-
-      <div className="control-row">
-        <label htmlFor="topK">Number of results</label>
-        <select
-          id="topK"
-          value={topK}
-          onChange={(e) => onTopKChange(Number(e.target.value))}
-        >
-          <option value={3}>Top 3</option>
-          <option value={5}>Top 5</option>
-          <option value={10}>Top 10</option>
-        </select>
-      </div>
-
-      <button className="btn" disabled={!hasImage || searching} onClick={onSearch}>
-        {searching ? 'Searching...' : 'Find Similar Products'}
-      </button>
-      <button className="btn btn-secondary" onClick={handleReset}>
-        Clear
-      </button>
     </div>
   )
 }
