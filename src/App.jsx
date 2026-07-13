@@ -2,10 +2,11 @@ import { useState } from 'react'
 import Header from './components/Header.jsx'
 import UploadPanel from './components/UploadPanel.jsx'
 import ResultsPanel from './components/ResultsPanel.jsx'
-import { searchByImage } from './api/searchApi.js'
+import { searchByImage, searchByImageUrl } from './api/searchApi.js'
 
 export default function App() {
-  const [selectedFile, setSelectedFile] = useState(null)
+  // imageSource shape: { type: 'file', file, previewUrl } | { type: 'url', url, previewUrl } | null
+  const [imageSource, setImageSource] = useState(null)
   const [topK, setTopK] = useState(5)
   const [results, setResults] = useState(null) // null = no search yet
   const [searching, setSearching] = useState(false)
@@ -13,25 +14,41 @@ export default function App() {
   const [latencyMs, setLatencyMs] = useState(0)
 
   function handleFileSelected(file) {
-    setSelectedFile(file)
+    setImageSource({
+      type: 'file',
+      file,
+      previewUrl: URL.createObjectURL(file),
+    })
+  }
+
+  function handleUrlSelected(url) {
+    setImageSource({
+      type: 'url',
+      url,
+      previewUrl: url,
+    })
   }
 
   function handleReset() {
-    setSelectedFile(null)
+    setImageSource(null)
     setResults(null)
     setError('')
     setLatencyMs(0)
   }
 
   async function handleSearch() {
-    if (!selectedFile) return
+    if (!imageSource) return
 
     setSearching(true)
     setError('')
 
     const start = Date.now()
     try {
-      const data = await searchByImage(selectedFile, topK)
+      const data =
+        imageSource.type === 'file'
+          ? await searchByImage(imageSource.file, topK)
+          : await searchByImageUrl(imageSource.url, topK)
+
       setResults(data)
       setLatencyMs(Date.now() - start)
     } catch (err) {
@@ -47,8 +64,9 @@ export default function App() {
       <Header />
       <div className="main-grid">
         <UploadPanel
-          selectedFile={selectedFile}
+          imageSource={imageSource}
           onFileSelected={handleFileSelected}
+          onUrlSelected={handleUrlSelected}
           onError={setError}
           topK={topK}
           onTopKChange={setTopK}

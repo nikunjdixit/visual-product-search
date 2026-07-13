@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
+import ImageUrlBar from './ImageUrlBar.jsx'
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
 
 export default function UploadPanel({
-  selectedFile,
+  imageSource,
   onFileSelected,
+  onUrlSelected,
   onError,
   topK,
   onTopKChange,
@@ -14,7 +16,6 @@ export default function UploadPanel({
 }) {
   const fileInputRef = useRef(null)
   const [isDragOver, setIsDragOver] = useState(false)
-  const [previewUrl, setPreviewUrl] = useState(null)
 
   function validateAndSetFile(file) {
     onError('')
@@ -29,7 +30,6 @@ export default function UploadPanel({
       return
     }
 
-    setPreviewUrl(URL.createObjectURL(file))
     onFileSelected(file)
   }
 
@@ -43,15 +43,27 @@ export default function UploadPanel({
     validateAndSetFile(e.dataTransfer.files[0])
   }
 
+  function handleUrlSubmitted(url) {
+    onError('')
+    onUrlSelected(url)
+  }
+
   function handleReset() {
-    setPreviewUrl(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
     onReset()
   }
 
+  const hasImage = imageSource !== null
+
   return (
     <div className="panel">
       <div className="panel-title">Upload Query Image</div>
+
+      <ImageUrlBar onUrlSubmitted={handleUrlSubmitted} />
+
+      <div className="or-divider">
+        <span>OR</span>
+      </div>
 
       <label
         className={`upload-zone${isDragOver ? ' dragover' : ''}`}
@@ -73,10 +85,12 @@ export default function UploadPanel({
         <div className="upload-hint">JPG, PNG · Max 5 MB</div>
       </label>
 
-      {selectedFile && previewUrl && (
+      {hasImage && (
         <div className="preview">
-          <img src={previewUrl} alt="Preview" />
-          <div className="preview-name">{selectedFile.name}</div>
+          <img src={imageSource.previewUrl} alt="Preview" />
+          <div className="preview-name">
+            {imageSource.type === 'file' ? imageSource.file.name : imageSource.url}
+          </div>
         </div>
       )}
 
@@ -93,7 +107,7 @@ export default function UploadPanel({
         </select>
       </div>
 
-      <button className="btn" disabled={!selectedFile || searching} onClick={onSearch}>
+      <button className="btn" disabled={!hasImage || searching} onClick={onSearch}>
         {searching ? 'Searching...' : 'Find Similar Products'}
       </button>
       <button className="btn btn-secondary" onClick={handleReset}>
