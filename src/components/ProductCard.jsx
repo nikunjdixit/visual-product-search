@@ -7,7 +7,7 @@ export default function ProductCard({ item, rank }) {
       <div className="card-img-wrap">
         <img
           src={item.url}
-          alt={item.productName}
+          alt={item.sku}
           referrerPolicy="no-referrer"
           onError={(e) => {
             e.target.style.display = 'none'
@@ -16,7 +16,7 @@ export default function ProductCard({ item, rank }) {
       </div>
       <div className="card-body">
         {item.category && <div className="card-category">{item.category}</div>}
-        <div className="card-title">{item.productName || 'Unnamed'}</div>
+        <div className="card-title">{item.sku || 'Unnamed'}</div>
         <div className="score-wrap">
           <div className="score-label">
             <span>Similarity</span>

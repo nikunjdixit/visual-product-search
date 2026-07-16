@@ -1,33 +1,75 @@
 import ProductCard from './ProductCard.jsx'
 import SkeletonGrid from './SkeletonGrid.jsx'
 
-export default function ResultsPanel({ results, searching, error, latencyMs }) {
+export default function ResultsPanel({
+  results,
+  searching,
+  paging,
+  error,
+  latencyMs,
+  pageInfo,
+  onPageChange,
+}) {
   const hasResults = results !== null && results.length > 0
   const noMatches = results !== null && results.length === 0
+  const showPagination = pageInfo && pageInfo.totalPages > 1
 
   return (
     <div className="panel">
       <div className="results-header">
-        <div className="panel-title" style={{ margin: 0 }}>
-          Similar Products
-        </div>
-        {results !== null && !searching && (
+        <div className="panel-title">Similar Products</div>
+
+        {pageInfo && !searching && (
           <div className="latency">
-            {results.length} results · {latencyMs} ms
+            {pageInfo.totalResults} results · Page {pageInfo.page + 1} /{' '}
+            {pageInfo.totalPages} · {latencyMs} ms
           </div>
         )}
       </div>
 
       {error && <div className="error">⚠️ {error}</div>}
 
-      {searching && <SkeletonGrid count={5} />}
+      {searching && <SkeletonGrid />}
 
       {!searching && hasResults && (
-        <div className="results-grid">
-          {results.map((item, idx) => (
-            <ProductCard item={item} rank={idx + 1} key={item.url ?? idx} />
-          ))}
-        </div>
+        <>
+          {paging && <div className="paging-overlay">Loading page…</div>}
+
+          <div className="results-grid">
+            {results.map((item, idx) => (
+              <ProductCard
+                key={`${item.id}-${idx}`}
+                item={item}
+                rank={pageInfo.page * pageInfo.size + idx + 1}
+              />
+            ))}
+          </div>
+
+          {showPagination && (
+            <div className="pagination">
+              <button
+                className="pagination-btn"
+                onClick={() => onPageChange(pageInfo.page - 1)}
+                disabled={!pageInfo.hasPrevious || paging}
+              >
+                ← Previous
+              </button>
+
+              <span className="pagination-info">
+                Page <strong>{pageInfo.page + 1}</strong> of{' '}
+                <strong>{pageInfo.totalPages}</strong>
+              </span>
+
+              <button
+                className="pagination-btn"
+                onClick={() => onPageChange(pageInfo.page + 1)}
+                disabled={!pageInfo.hasNext || paging}
+              >
+                Next →
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {!searching && noMatches && (
@@ -50,3 +92,4 @@ export default function ResultsPanel({ results, searching, error, latencyMs }) {
     </div>
   )
 }
+ 
