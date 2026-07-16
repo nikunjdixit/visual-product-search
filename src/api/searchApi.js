@@ -1,13 +1,14 @@
-// Base URL for your Spring Boot backend.
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/search'
 
-/**
- * Upload image and get FIRST page + searchId.
- * Backend caches full result set in Caffeine.
- */
-export async function searchByImage(file, page = 0, size = 10) {
+export async function search(params, page = 0, size = 10) {
+  const { file, text, alpha } = params
+
+  if (!file) throw new Error('Please upload an image first.')
+
   const formData = new FormData()
   formData.append('file', file)
+  if (text?.trim()) formData.append('text', text.trim())
+  if (alpha !== undefined && alpha !== null) formData.append('alpha', String(alpha))
 
   const response = await fetch(`${API_URL}?page=${page}&size=${size}`, {
     method: 'POST',
@@ -18,42 +19,15 @@ export async function searchByImage(file, page = 0, size = 10) {
     const err = await safeJson(response)
     throw new Error(err?.error || `HTTP ${response.status}`)
   }
-
   return response.json()
 }
 
-/**
- * Get next / prev page — hits cache only. No embedding, no Qdrant call.
- */
 export async function getSearchPage(searchId, page, size = 10) {
   const response = await fetch(`${API_URL}/${searchId}?page=${page}&size=${size}`)
-
   if (!response.ok) {
     const err = await safeJson(response)
     throw new Error(err?.error || `HTTP ${response.status}`)
   }
-
-  return response.json()
-}
-
-/**
- * Optional: search by image URL (kept for compatibility).
- */
-export async function searchByImageUrl(imageUrl, page = 0, size = 10) {
-  const byUrlEndpoint =
-    import.meta.env.VITE_API_URL_BY_URL || `${API_URL}/by-url`
-
-  const response = await fetch(`${byUrlEndpoint}?page=${page}&size=${size}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url: imageUrl }),
-  })
-
-  if (!response.ok) {
-    const err = await safeJson(response)
-    throw new Error(err?.error || `HTTP ${response.status}`)
-  }
-
   return response.json()
 }
 

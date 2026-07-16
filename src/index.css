@@ -595,3 +595,180 @@ input[type=file] { display: none; }
   font-weight: 600;
   margin-bottom: 12px;
 }
+
+/* ---- Refine UX ---- */
+.search-bar.refine-pending {
+  box-shadow: 0 0 0 2px rgba(249, 99, 2, 0.35), var(--shadow);
+}
+
+.refine-hint {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+  animation: fadeIn 0.2s ease;
+}
+
+.search-context {
+  background: #fff7f2;
+  border: 1px solid #ffe4d1;
+  color: #7a3600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+/* ---- Pagination ---- */
+.pagination {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 16px;
+  background: #f9fafb;
+  border-radius: 10px;
+}
+
+.pagination-btn {
+  background: var(--primary);
+  color: #fff;
+  border: 0;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+
+.pagination-btn:hover:not(:disabled) { background: var(--primary-dark); }
+.pagination-btn:disabled { background: #d1d5db; cursor: not-allowed; }
+
+.pagination-info { font-size: 14px; color: var(--text); }
+
+.paging-overlay {
+  text-align: center;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* ---- Popover text refine block ---- */
+.refine-block {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.refine-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.refine-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fff;
+  outline: none;
+}
+
+.refine-input:focus:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.refine-input:disabled {
+  background: #f3f4f6;
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.refine-hint-small {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* ---- Main search bar (image thumb + label chip) ---- */
+.search-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.search-bar-label .filename {
+  font-size: 13px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 180px;
+}
+
+.text-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff7f2;
+  color: #7a3600;
+  border: 1px solid #ffe4d1;
+  padding: 3px 8px 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-chip-x {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  color: #7a3600;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.text-chip-x:hover {
+  color: #b91c1c;
+}
+
+.search-bar-placeholder {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 4px 0;
+}
+
+/* ---- Refine-pending glow + hint ---- */
+.search-bar.refine-pending {
+  box-shadow: 0 0 0 2px rgba(249, 99, 2, 0.35), var(--shadow);
+}
+
+.refine-hint {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+  animation: fadeIn 0.2s ease;
+}

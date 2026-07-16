@@ -9,10 +9,17 @@ export default function ResultsPanel({
   latencyMs,
   pageInfo,
   onPageChange,
+  lastSearchedText,
+  lastMode,
 }) {
   const hasResults = results !== null && results.length > 0
   const noMatches = results !== null && results.length === 0
   const showPagination = pageInfo && pageInfo.totalPages > 1
+
+  let modeLabel = ''
+  if (lastMode === 'image+text') modeLabel = `Image + "${lastSearchedText}"`
+  else if (lastMode === 'image') modeLabel = 'Image only'
+  else if (lastMode === 'text') modeLabel = `"${lastSearchedText}"`
 
   return (
     <div className="panel">
@@ -26,6 +33,12 @@ export default function ResultsPanel({
           </div>
         )}
       </div>
+
+      {modeLabel && !searching && (
+        <div className="search-context">
+          🔎 Searching for: <b>{modeLabel}</b>
+        </div>
+      )}
 
       {error && <div className="error">⚠️ {error}</div>}
 
@@ -76,7 +89,7 @@ export default function ResultsPanel({
         <div className="empty-state">
           <div className="empty-icon">😕</div>
           <div className="empty-title">No matches found</div>
-          <div className="empty-desc">Try a different image.</div>
+          <div className="empty-desc">Try adjusting your text or image.</div>
         </div>
       )}
 
@@ -85,11 +98,10 @@ export default function ResultsPanel({
           <div className="empty-icon">🖼️</div>
           <div className="empty-title">No search yet</div>
           <div className="empty-desc">
-            Upload an image on the left to find visually similar products.
+            Upload an image, type text, or both — then hit search.
           </div>
         </div>
       )}
     </div>
   )
 }
- 

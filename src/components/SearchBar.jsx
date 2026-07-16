@@ -3,17 +3,19 @@ import ImageSearchPopover from './ImageSearchPopover.jsx'
 
 export default function SearchBar({
   imageSource,
+  textQuery,
+  onTextChange,
   onFileSelected,
-  onUrlSelected,
-  onReset,
+  onClearImage,
+  onClearText,
   onSearch,
   onError,
   searching,
+  textDirty,
 }) {
   const [popoverOpen, setPopoverOpen] = useState(false)
   const barRef = useRef(null)
 
-  // Close the popover if you click anywhere outside the search bar.
   useEffect(() => {
     function handleClickOutside(e) {
       if (barRef.current && !barRef.current.contains(e.target)) {
@@ -25,75 +27,84 @@ export default function SearchBar({
   }, [])
 
   const hasImage = imageSource !== null
-  const label = hasImage
-    ? imageSource.type === 'file'
-      ? imageSource.file.name
-      : imageSource.url
-    : ''
+  const canSubmit = !searching && hasImage
 
   return (
     <div className="search-wrap" ref={barRef}>
-      <div className="search-bar">
-        {hasImage && (
-          <img className="search-bar-thumb" src={imageSource.previewUrl} alt="" />
+      <div className={`search-bar ${textDirty ? 'refine-pending' : ''}`}>
+        {hasImage ? (
+          <>
+            <img
+              src={imageSource.previewUrl}
+              alt="thumb"
+              className="search-bar-thumb"
+            />
+
+            <div className="search-bar-label">
+              <span className="filename">
+                {imageSource.file?.name || 'Image'}
+              </span>
+
+              {textQuery.trim() && (
+                <span className="text-chip">
+                  &ldquo;{textQuery.trim()}&rdquo;
+                  <button
+                    className="text-chip-x"
+                    onClick={onClearText}
+                    title="Remove text"
+                  >
+                    ✕
+                  </button>
+                </span>
+              )}
+            </div>
+
+            <button
+              className="search-bar-icon-btn"
+              onClick={onClearImage}
+              title="Remove image"
+            >
+              ✕
+            </button>
+          </>
+        ) : (
+          <div className="search-bar-placeholder">
+            Click 📷 to upload an image and start searching
+          </div>
         )}
 
-        <input
-          className="search-bar-input"
-          type="text"
-          readOnly
-          placeholder="Search by image..."
-          value={label}
-          onClick={() => setPopoverOpen(true)}
-        />
-
-        {hasImage && (
-          <button
-            type="button"
-            className="search-bar-icon-btn"
-            title="Clear"
-            onClick={onReset}
-          >
-            ✕
-          </button>
-        )}
-
-        <span className="search-bar-divider" />
+        <div className="search-bar-divider" />
 
         <button
-          type="button"
           className="search-bar-icon-btn"
-          title="Voice search (coming soon)"
-        >
-          🎤
-        </button>
-
-        <span className="search-bar-divider" />
-
-        <button
-          type="button"
-          className="search-bar-icon-btn"
-          title="Search by image"
           onClick={() => setPopoverOpen((open) => !open)}
+          title={hasImage ? 'Change image or refine text' : 'Upload image'}
         >
           📷
         </button>
 
         <button
-          type="button"
           className="search-bar-submit"
-          title="Search"
-          disabled={!hasImage || searching}
           onClick={onSearch}
+          disabled={!canSubmit}
+          title={textDirty ? 'Refine search' : 'Search'}
         >
           {searching ? '…' : '🔍'}
         </button>
       </div>
 
+      {textDirty && (
+        <div className="refine-hint">
+          ✨ Press 🔍 to refine your search with the updated text
+        </div>
+      )}
+
       {popoverOpen && (
         <ImageSearchPopover
+          currentPreviewUrl={imageSource?.previewUrl}
+          currentText={textQuery}
+          onTextChange={onTextChange}
           onFileSelected={onFileSelected}
-          onUrlSelected={onUrlSelected}
           onError={onError}
           onClose={() => setPopoverOpen(false)}
         />
